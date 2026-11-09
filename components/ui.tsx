@@ -59,7 +59,7 @@ export function Laptop({ children, className = "" }: { children: ReactNode; clas
 /** CSS iPhone: titanium rim, modest corner radius, dynamic island, side buttons. */
 export function Phone({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`relative aspect-[9/19.5] ${className}`}>
+    <div className={`aspect-[9/19.5] ${className}`}>
       <span aria-hidden className="absolute -left-[1.5%] top-[17%] h-[5%] w-[1.6%] rounded-l bg-[#2b2f2c]" />
       <span aria-hidden className="absolute -left-[1.5%] top-[25%] h-[9%] w-[1.6%] rounded-l bg-[#2b2f2c]" />
       <span aria-hidden className="absolute -right-[1.5%] top-[27%] h-[13%] w-[1.6%] rounded-r bg-[#2b2f2c]" />
@@ -100,11 +100,11 @@ export function DeviceScene({
   n, alt = "", priority = false, className = "", video = false,
 }: { n: 1 | 2 | 3; alt?: string; priority?: boolean; className?: string; laptopSizes?: string; video?: boolean }) {
   return (
-    <div className={`relative mx-auto w-full ${className}`}>
+    <div className={`relative mx-auto w-full pb-[4%] ${className}`}>
       <Laptop className="w-[84%]">
         {video ? <LoopVideo src={`/mockups/ex-d${n}-desk.mp4`} poster={`/mockups/d${n}-desk.jpg`} label={alt} /> : <ScrollShot name={`d${n}`} kind="desk" alt={alt} priority={priority} />}
       </Laptop>
-      <Phone className="absolute -bottom-[4%] right-0 w-[23%]">
+      <Phone className="absolute bottom-0 right-0 w-[21%]">
         {video ? <LoopVideo src={`/mockups/ex-d${n}-mob.mp4`} poster={`/mockups/d${n}-mob.jpg`} label={alt} /> : <ScrollShot name={`d${n}`} kind="mob" priority={priority} delay={-4} />}
       </Phone>
     </div>

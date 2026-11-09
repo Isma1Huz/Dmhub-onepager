@@ -77,11 +77,11 @@ export function Included({ t }: { t: Dict }) {
         <div className="mt-10 grid items-stretch gap-4 md:gap-5 lg:grid-cols-[1.05fr_1fr]">
           <div className="relative isolate flex items-center justify-center overflow-hidden rounded-[32px] bg-[linear-gradient(155deg,#e8f0cf_0%,#cfe0a6_60%,#b4cf8c_100%)] px-6 pb-12 pt-10 md:rounded-[40px] md:px-10 md:py-14">
             <span aria-hidden className="absolute -right-12 -top-12 -z-10 h-60 w-60 rounded-full bg-lime/80 blur-3xl" />
-            <div className="relative w-full max-w-[560px]">
-              <Laptop className="w-[88%]">
+            <div className="relative w-full max-w-[560px] pb-[4%]">
+              <Laptop className="w-[84%]">
                 <LoopVideo src="/mockups/showcase.mp4" poster="/mockups/showcase-poster.jpg" label={s.heading} />
               </Laptop>
-              <Phone className="absolute -bottom-[7%] right-0 w-[23%]">
+              <Phone className="absolute bottom-0 right-0 w-[21%]">
                 <ScrollShot name="d2" kind="mob" delay={-6} />
               </Phone>
             </div>
@@ -131,7 +131,7 @@ export function Process({ t }: { t: Dict }) {
     <section id="process" className="px-3 py-6 md:px-6 md:py-10">
       <div data-reveal="zoom" className="on-dark relative mx-auto max-w-[1280px] overflow-hidden rounded-[32px] bg-deep p-6 text-white md:rounded-[40px] md:p-14">
         <div aria-hidden className="pointer-events-none absolute right-6 -top-10 hidden w-[130px] rotate-[14deg] md:block lg:w-[160px]">
-          <Phone className="w-full">
+          <Phone className="relative w-full">
             <Image src="/mockups/d1-mob.jpg" alt="" fill sizes="230px" className="object-cover object-top" />
           </Phone>
         </div>
