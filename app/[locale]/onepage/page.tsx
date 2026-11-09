@@ -7,6 +7,7 @@ import { Hero } from "@/components/Hero";
 import { Examples, Included, Process, Pricing, Addons, About, Faq, FinalCta } from "@/components/Sections";
 import { Footer } from "@/components/Footer";
 import { StickyCta } from "@/components/StickyCta";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 type P = { params: Promise<{ locale: string }> };
 
@@ -23,6 +24,7 @@ export default async function Landing({ params }: P) {
   const t = getDict(locale);
   return (
     <>
+      <ScrollReveal />
       <Header locale={locale} />
       <main id="main">
         <Hero locale={locale} t={t} />

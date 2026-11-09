@@ -26,6 +26,7 @@ export function normaliseAddons(a: Partial<AddonSelection> | undefined): AddonSe
 export type PriceSnapshot = {
   pricingVersion: string;
   currency: "EUR";
+  package: string;
   setupBase: number;
   monthlyBase: number;
   lines: { id: string; qty: number; setup: number; monthly: number }[];
@@ -36,7 +37,8 @@ export type PriceSnapshot = {
 };
 
 /** Single source of truth used by the browser summary AND the server. */
-export function computePrice(input: Partial<AddonSelection> | undefined): PriceSnapshot {
+export function computePrice(input: Partial<AddonSelection> | undefined, pkg: string = "start"): PriceSnapshot {
+  const tier = PRICING.tiers[(pkg in PRICING.tiers ? pkg : "start") as keyof typeof PRICING.tiers];
   const a = normaliseAddons(input);
   const A = PRICING.addons;
   const lines: PriceSnapshot["lines"] = [];
@@ -49,11 +51,12 @@ export function computePrice(input: Partial<AddonSelection> | undefined): PriceS
   return {
     pricingVersion: PRICING.version,
     currency: "EUR",
-    setupBase: PRICING.setup,
-    monthlyBase: PRICING.monthly,
+    package: (pkg in PRICING.tiers ? pkg : "start") as string,
+    setupBase: tier.setup,
+    monthlyBase: tier.monthly,
     lines,
-    setupTotal: PRICING.setup + lines.reduce((s, l) => s + l.setup, 0),
-    monthlyTotal: PRICING.monthly + lines.reduce((s, l) => s + l.monthly, 0),
+    setupTotal: tier.setup + lines.reduce((s, l) => s + l.setup, 0),
+    monthlyTotal: tier.monthly + lines.reduce((s, l) => s + l.monthly, 0),
     providerCostsTbc: a.scheduler ? ["scheduler"] : [],
     vatIncluded: false,
   };

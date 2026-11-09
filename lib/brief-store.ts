@@ -2,6 +2,7 @@
 import type { AddonSelection } from "./pricing";
 
 export type BriefState = {
+  package: string;
   businessName: string;
   trade: string;
   contactName: string;
@@ -27,7 +28,7 @@ export type BriefState = {
 };
 
 export const defaults = (lang: "nl" | "en"): BriefState => ({
-  businessName: "", trade: "", contactName: "", email: "", phone: "", town: "", serviceArea: "",
+  package: "start", businessName: "", trade: "", contactName: "", email: "", phone: "", town: "", serviceArea: "",
   services: ["", "", ""], description: "", primaryAction: "quote",
   existingSite: "", reviews: "", differentiators: "", needHelp: false,
   layout: "notSure", colours: "notSure", websiteLanguage: lang, domainStatus: "notSure",

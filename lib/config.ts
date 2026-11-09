@@ -9,10 +9,17 @@ export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[
  * Must be approved by the business before public launch (brief §13).
  */
 export const PRICING = {
-  version: "2026-11-draft-1",
+  version: "2026-11-draft-2",
   currency: "EUR",
-  setup: 69500,
-  monthly: 3900,
+  /** Entry product (Start onepager): build fee and hosting. Used for hero, sticky bar and brief summary. */
+  setup: 24900,
+  monthly: 795,
+  tiers: {
+    start: { setup: 24900, monthly: 795 },
+    professional: { setup: 39900, monthly: 795 },
+    business: { setup: 69900, monthly: 1295 },
+  },
+  services: { domainYear: 1495, smallEdit: 1995, prepaidHour: 5900, monthlyEdits: 2495 },
   addons: {
     extraPage: { setup: 12500, max: 3 },
     mailbox: { setup: 2500, monthly: 700, max: 5 },
@@ -23,25 +30,31 @@ export const PRICING = {
   },
 } as const;
 
+export const TIER_IDS = ["start", "professional", "business"] as const;
+export type TierId = (typeof TIER_IDS)[number];
+export const tierFirstYear = (id: TierId) => PRICING.tiers[id].setup + PRICING.tiers[id].monthly * 12;
+
 export const firstYearTotal = () => PRICING.setup + PRICING.monthly * 12;
 
 export const SITE = {
-  name: "DM Hub",
-  email: "hallo@dmhub.dev",
-  url: "https://www.dmhub.dev",
+  name: "DM Website",
+  email: "hallo@dm-website.nl",
+  url: "https://www.dm-website.nl",
   // Replace with the approved agency privacy / terms pages.
-  privacyUrl: "https://www.dmhub.dev/privacy",
-  termsUrl: "https://www.dmhub.dev/terms",
-  baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  privacyUrl: "https://www.dm-website.nl/privacy",
+  termsUrl: "https://www.dm-website.nl/terms",
+  dmHubUrl: "https://www.dmhub.dev",
+  dmConsultantUrl: "https://www.dmconsultant.nl",
+  baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://www.dm-website.nl" : "http://localhost:3000"),
   bookingUrl:
     process.env.NEXT_PUBLIC_BOOKING_URL ||
-    "mailto:hallo@dmhub.dev?subject=Kennismaking%20DM%20Hub%20Onepage",
+    "mailto:hallo@dm-website.nl?subject=Kennismaking%20DM%20Website",
 };
 
 export const TRADES = ["painter", "gardener", "cleaner", "electrician", "handyman", "consultant", "other"] as const;
 export type Trade = (typeof TRADES)[number];
-export const DEMO_TRADES = ["painter", "gardener", "cleaner"] as const;
-export type DemoTrade = (typeof DEMO_TRADES)[number];
+export const DEMOS = ["demo-1", "demo-2", "demo-3"] as const;
+export type DemoId = (typeof DEMOS)[number];
 
 export const UPLOAD = {
   maxFiles: 10,

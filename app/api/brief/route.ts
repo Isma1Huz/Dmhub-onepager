@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
 
   const reference = newReference();
   // Server recomputes everything; client-provided totals are never read.
-  const price = computePrice(answers.addons);
+  const price = computePrice(answers.addons, answers.package);
 
   const assets: object[] = [];
   if (prepared.length) {

@@ -1,93 +1,77 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCircle2, Coins } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import type { Locale } from "@/lib/config";
 import { PRICING } from "@/lib/config";
 import type { Dict } from "@/lib/dictionaries";
 import { money } from "@/lib/format";
 import { path } from "@/lib/routes";
 import { CtaLink } from "./CtaLink";
+import { Accent, DeviceScene } from "./ui";
 
 export function Hero({ locale, t }: { locale: Locale; t: Dict }) {
   const h = t.hero;
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white to-canvas">
-      <div aria-hidden className="pointer-events-none absolute -right-40 -top-24 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(0,102,255,0.10),transparent_65%)]" />
-      <div className="container-x relative grid items-center gap-8 pb-10 pt-8 md:pt-12 lg:grid-cols-[1.3fr_1fr] lg:gap-2 lg:pb-14 lg:pt-14">
-        <div>
-          <span className="pill">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-brand" />
+    <section className="px-3 pb-6 pt-3 md:px-6 md:pb-10 md:pt-5">
+      <div className="mx-auto grid max-w-[1280px] gap-3 md:gap-5 lg:grid-cols-[1.05fr_1fr]">
+        <div className="on-dark relative overflow-hidden rounded-[32px] bg-brand p-6 text-white md:rounded-[40px] md:p-12">
+          <svg aria-hidden viewBox="0 0 400 200" className="pointer-events-none absolute -bottom-6 right-0 w-[70%] text-lime/15" fill="none" stroke="currentColor" strokeWidth="1.5">
+            {[0, 14, 28, 42, 56].map((o) => (
+              <path key={o} d={`M${20 + o} 200 C ${120 + o} ${130 - o}, ${260 + o} ${150 - o}, 400 ${60 - o}`} />
+            ))}
+          </svg>
+          <span className="relative inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white/90">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-lime" />
             {h.badge}
           </span>
-          <h1 className="mt-5 text-[36px] font-extrabold leading-[1.15] tracking-[-0.025em] text-ink md:text-[48px] lg:text-[46px] xl:text-[52px]">
-            <span className="block">{h.title1}</span>
+          <h1 className="relative mt-8 text-[40px] font-semibold leading-[1.08] tracking-[-0.035em] md:mt-12 md:text-[60px]">
             <span className="block">
-              {h.title1b}<br className={h.accentBreak ? "" : "sm:hidden"} /> <span className="text-brand">{h.title2}</span>
+              {h.title1} {h.title1b}
+            </span>
+            <span className="mt-1 block">
+              <Accent>{h.title2}</Accent>
             </span>
           </h1>
-          <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-muted md:text-[18px]">{h.desc}</p>
+          <p className="relative mt-6 max-w-[34rem] text-[16px] leading-[1.65] text-white/80 md:text-[18px]">{h.desc}</p>
 
-          <div className="mt-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-tint-2/70 px-4 py-3 text-ink">
-            <Coins size={22} className="text-brand" aria-hidden />
-            <span className="text-[22px] font-bold tracking-tight">{money(PRICING.setup, locale)}</span>
-            <span className="text-[15px] md:text-[16px]">
-              {h.oneOff} + {money(PRICING.monthly, locale)}
-              {h.perMonth} <span className="hidden sm:inline">{h.priceSuffix}</span>
+          <div className="relative mt-6 inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-white/10 px-5 py-3">
+            <span className="text-[26px] font-bold tracking-tight text-lime">{money(PRICING.setup, locale)}</span>
+            <span className="text-[15px] text-white/85 md:text-[16px]">
+              {h.oneOff} · {h.hostingFrom} {money(PRICING.monthly, locale)}
+              {h.perMonth}
             </span>
           </div>
-          <p className="mt-2 text-[12px] text-muted">{h.tax}</p>
+          <p className="relative mt-2 text-[12px] text-white/60">{h.tax}</p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <CtaLink locale={locale} where="hero" href={path(locale, "start")} className="btn-primary px-7 py-4 text-[16px]">
-              {h.cta} <ArrowRight size={18} aria-hidden />
+          <div className="relative mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <CtaLink locale={locale} where="hero" href={path(locale, "start")} className="btn-lime">
+              {h.cta} <ArrowRight aria-hidden />
             </CtaLink>
-            <Link href="#examples" className="btn-ghost px-7 py-4 text-[16px]">
+            <Link href="#examples" className="btn-outline-light">
               {h.secondary}
             </Link>
           </div>
-          <ul className="mt-6 flex flex-col gap-2 text-[14px] text-ink sm:flex-row sm:flex-wrap sm:gap-x-5">
+          <ul className="relative mt-8 flex flex-col gap-2 text-[14px] text-white/85 sm:flex-row sm:flex-wrap sm:gap-x-6">
             {h.chips.map((c) => (
               <li key={c} className="flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-brand" aria-hidden /> {c}
+                <Check size={16} className="text-lime" aria-hidden /> {c}
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[13px] font-medium text-ink">{h.reassurance}</p>
+          <p className="relative mt-4 text-[13px] font-medium text-white/70">{h.reassurance}</p>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[640px] lg:max-w-none">
-          <Image
-            src="/images/hero-laptop.png"
-            alt={h.mockAlt}
-            width={780}
-            height={790}
-            priority
-            sizes="(min-width:1024px) 640px, 90vw"
-            className="mx-auto h-auto w-full max-w-[600px] fade-edges lg:max-w-[620px]"
-          />
-          <p className="hand absolute right-2 top-2 hidden max-w-[11rem] text-right text-[22px] leading-[1.1] text-ink 2xl:block">
-            {h.hand}
-          </p>
-          <ul className="absolute -right-28 bottom-28 hidden w-[200px] space-y-2.5 rounded-xl bg-white/95 p-4 text-[13px] text-ink shadow-pop 2xl:block" aria-label="Highlights">
-            {h.floatChecks.map((c) => (
-              <li key={c} className="flex items-center gap-2">
-                <Check size={15} className="text-success" aria-hidden /> {c}
-              </li>
-            ))}
-          </ul>
-          <p className="hand mt-1 text-center text-[20px] text-ink/80">{h.mockCaption}</p>
+        <div className="relative isolate flex min-h-[380px] items-center justify-center overflow-hidden rounded-[32px] bg-[linear-gradient(155deg,#e8f0cf_0%,#cfe0a6_55%,#a9c785_100%)] p-5 pt-28 md:min-h-[560px] md:rounded-[40px] md:p-7 md:pt-32 lg:min-h-0">
+          <span aria-hidden className="absolute -right-16 -top-16 -z-10 h-72 w-72 rounded-full bg-lime/70 blur-3xl" />
+          <span aria-hidden className="absolute -bottom-20 -left-16 -z-10 h-72 w-72 rounded-full bg-brand/25 blur-3xl" />
+          <div className="absolute left-4 top-4 flex max-w-[17rem] items-start gap-3 rounded-[22px] bg-lime p-4 shadow-card md:left-7 md:top-7">
+            <p className="text-[14px] leading-snug text-brand">
+              <strong className="block text-[16px] font-bold">{h.chips[0].replace(/\*$/, "")}</strong>
+              {h.chips[2]}
+            </p>
+          </div>
+          <DeviceScene n={3} alt={h.mockAlt} priority className="max-w-[620px]" laptopSizes="(min-width:1024px) 480px, 80vw" />
+          <p className="absolute bottom-4 left-4 rounded-full bg-white px-5 py-3 text-[14px] font-semibold text-ink shadow-card md:bottom-7 md:left-7 md:text-[15px]">{h.mockCaption}</p>
         </div>
-      </div>
-      <div className="border-t border-line bg-white">
-        <div className="container-x grid gap-4 py-5 sm:grid-cols-3">
-          {t.stats.map((s) => (
-            <div key={s.value} className="flex items-baseline gap-3">
-              <span className="font-display text-[22px] font-bold text-ink">{s.value}</span>
-              <span className="text-[14px] text-muted">{s.label}</span>
-            </div>
-          ))}
-        </div>
-        <p className="container-x pb-4 text-[12px] text-muted">{h.delivery}</p>
       </div>
     </section>
   );

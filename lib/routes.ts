@@ -9,4 +9,4 @@ export function path(locale: Locale, page: PageKey = "landing", hash = ""): stri
   if (page === "done") return `${base}/${doneSlug(locale)}`;
   return base + hash;
 }
-export const demoPath = (locale: Locale, trade: string) => `/${locale}/onepage/demo/${trade}`;
+export const demoPath = (locale: Locale, demo: string) => `/${locale}/onepage/${demo}`;

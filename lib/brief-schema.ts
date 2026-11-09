@@ -8,7 +8,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Shared by the browser (step validation) and the server (authoritative validation). */
 export function briefSchema(m: BriefMessages) {
   return z.object({
-    // Step 1
+    // Step 1 (short lead form)
+    package: z.enum(["start", "professional", "business"], { error: m.required }),
+    existingSite: z.string().trim().max(200),
     businessName: z.string().trim().min(2, m.required).max(120),
     trade: z.enum(TRADES, { error: m.required }),
     contactName: z.string().trim().min(2, m.required).max(120),
@@ -21,7 +23,6 @@ export function briefSchema(m: BriefMessages) {
     description: z.string().trim().min(10, m.descShort).max(1500),
     primaryAction: z.enum(["quote", "call", "whatsapp", "email", "notSure"]),
     // Step 3
-    existingSite: z.string().trim().max(200),
     reviews: z.string().trim().max(2000),
     differentiators: z.string().trim().max(1000),
     needHelp: z.boolean(),
@@ -44,9 +45,9 @@ export function briefSchema(m: BriefMessages) {
 }
 
 export const STEP_FIELDS: string[][] = [
-  ["businessName", "trade", "contactName", "email", "phone", "town", "serviceArea"],
-  ["services", "description", "primaryAction"],
-  ["existingSite", "reviews", "differentiators"],
+  ["package", "businessName", "trade", "contactName", "email", "phone", "existingSite"],
+  ["services", "description", "primaryAction", "town", "serviceArea"],
+  ["reviews", "differentiators"],
   ["layout", "colours", "websiteLanguage", "domainStatus"],
   ["acknowledged"],
 ];

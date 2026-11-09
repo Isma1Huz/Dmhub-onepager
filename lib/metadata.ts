@@ -8,8 +8,9 @@ export function buildMetadata(opts: {
   title: string;
   description: string;
   index?: boolean;
+  pathFor?: (l: Locale) => string;
 }): Metadata {
-  const url = (l: Locale) => `${SITE.baseUrl}${path(l, opts.page)}`;
+  const url = (l: Locale) => `${SITE.baseUrl}${opts.pathFor ? opts.pathFor(l) : path(l, opts.page)}`;
   return {
     metadataBase: new URL(SITE.baseUrl),
     title: opts.title,
@@ -19,6 +20,6 @@ export function buildMetadata(opts: {
       languages: { ...Object.fromEntries(LOCALES.map((l) => [l, url(l)])), "x-default": url("nl") },
     },
     robots: opts.index === false ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: { title: opts.title, description: opts.description, url: url(opts.locale), siteName: "DM Hub", locale: opts.locale === "nl" ? "nl_NL" : "en_IE", type: "website" },
+    openGraph: { title: opts.title, description: opts.description, url: url(opts.locale), siteName: "DM Website", locale: opts.locale === "nl" ? "nl_NL" : "en_IE", type: "website" },
   };
 }

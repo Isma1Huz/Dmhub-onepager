@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, Check as CheckIcon, Clock, Database, Minus, Monitor, Plus, ShieldCheck, Trash2, Upload, Users, X } from "lucide-react";
-import { PRICING, SITE, TRADES, UPLOAD, type Locale } from "@/lib/config";
+import { PRICING, SITE, TIER_IDS, TRADES, UPLOAD, type Locale } from "@/lib/config";
 import { getDict } from "@/lib/dictionaries";
 import { briefSchema, STEP_FIELDS } from "@/lib/brief-schema";
 import { computePrice } from "@/lib/pricing";
@@ -176,7 +176,7 @@ export function BriefForm({ locale }: { locale: Locale }) {
     else submit();
   };
 
-  const price = computePrice(a.addons);
+  const price = computePrice(a.addons, a.package);
   const submitting = status === "submitting";
   const errCount = Object.keys(errors).length;
   const nextLabel = step < TOTAL ? `${t.nextTo} ${t.steps[step]}` : t.submit;
@@ -260,6 +260,8 @@ export function BriefForm({ locale }: { locale: Locale }) {
                       )}
                     </Field>
                   </div>
+                  <RadioCards name="package" legend={t.s1.package} value={a.package} onChange={(v) => set("package", v)} cols="sm:grid-cols-3"
+                    options={TIER_IDS.map((k) => ({ value: k, label: `${dict.pricing.tiers[k].name} · ${money(PRICING.tiers[k].setup, locale)}` }))} />
                   <Field id="f-contactName" label={t.s1.contactName} error={errors.contactName}>
                     {(p) => <input {...p} {...inputProps("contactName", { autoComplete: "name", required: true })} />}
                   </Field>
@@ -271,14 +273,9 @@ export function BriefForm({ locale }: { locale: Locale }) {
                       {(p) => <input {...p} {...inputProps("phone", { type: "tel", autoComplete: "tel" })} />}
                     </Field>
                   </div>
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <Field id="f-town" label={t.s1.town} optional optionalLabel={t.optional} error={errors.town}>
-                      {(p) => <input {...p} {...inputProps("town", { autoComplete: "address-level2" })} />}
-                    </Field>
-                    <Field id="f-serviceArea" label={t.s1.serviceArea} optional optionalLabel={t.optional} hint={t.s1.serviceAreaHint} error={errors.serviceArea}>
-                      {(p) => <input {...p} {...inputProps("serviceArea")} />}
-                    </Field>
-                  </div>
+                  <Field id="f-existingSite" label={t.s3.existingSite} optional optionalLabel={t.optional} error={errors.existingSite}>
+                    {(p) => <input {...p} {...inputProps("existingSite", { type: "text", inputMode: "url", autoComplete: "url" })} />}
+                  </Field>
                 </>
               )}
 
@@ -319,6 +316,14 @@ export function BriefForm({ locale }: { locale: Locale }) {
                   </Field>
                   <RadioCards name="primaryAction" legend={t.s2.primaryAction} value={a.primaryAction} onChange={(v) => set("primaryAction", v)}
                     options={(Object.keys(t.s2.actions) as (keyof typeof t.s2.actions)[]).map((k) => ({ value: k, label: t.s2.actions[k] }))} />
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <Field id="f-town" label={t.s1.town} optional optionalLabel={t.optional} error={errors.town}>
+                      {(p) => <input {...p} {...inputProps("town", { autoComplete: "address-level2" })} />}
+                    </Field>
+                    <Field id="f-serviceArea" label={t.s1.serviceArea} optional optionalLabel={t.optional} hint={t.s1.serviceAreaHint} error={errors.serviceArea}>
+                      {(p) => <input {...p} {...inputProps("serviceArea")} />}
+                    </Field>
+                  </div>
                 </>
               )}
 
@@ -350,9 +355,6 @@ export function BriefForm({ locale }: { locale: Locale }) {
                       </ul>
                     ) : null}
                   </div>
-                  <Field id="f-existingSite" label={t.s3.existingSite} optional optionalLabel={t.optional} error={errors.existingSite}>
-                    {(p) => <input {...p} {...inputProps("existingSite", { type: "text", inputMode: "url", autoComplete: "url" })} />}
-                  </Field>
                   <Field id="f-reviews" label={t.s3.reviews} optional optionalLabel={t.optional} hint={t.s3.reviewsHint} error={errors.reviews}>
                     {(p) => <textarea {...p} {...inputProps("reviews", { rows: 4 })} />}
                   </Field>
@@ -462,8 +464,8 @@ export function BriefForm({ locale }: { locale: Locale }) {
             <div className="card p-6">
               <h2 className="text-[22px] font-bold tracking-tight">{t.sidebar.title}</h2>
               <dl className="mt-5 space-y-3.5 text-[15px]">
-                <div className="flex items-center justify-between gap-3"><dt className="flex items-center gap-3"><Monitor size={20} className="text-brand" aria-hidden />{t.sidebar.website}</dt><dd className="font-bold">{money(PRICING.setup, locale)}</dd></div>
-                <div className="flex items-center justify-between gap-3"><dt className="flex items-center gap-3"><Database size={20} className="text-brand" aria-hidden />{t.sidebar.hosting}</dt><dd className="font-bold">{money(PRICING.monthly, locale)}{dict.hero.perMonth}</dd></div>
+                <div className="flex items-center justify-between gap-3"><dt className="flex items-center gap-3"><Monitor size={20} className="text-brand" aria-hidden />{t.sidebar.website}</dt><dd className="font-bold">{money(price.setupBase, locale)}</dd></div>
+                <div className="flex items-center justify-between gap-3"><dt className="flex items-center gap-3"><Database size={20} className="text-brand" aria-hidden />{t.sidebar.hosting}</dt><dd className="font-bold">{money(price.monthlyBase, locale)}{dict.hero.perMonth}</dd></div>
                 {price.lines.map((l) => (
                   <div key={l.id} className="flex items-start justify-between gap-3 text-[14px]">
                     <dt className="pl-8 text-muted">{dict.addons.items[l.id as keyof typeof dict.addons.items].title}{l.qty > 1 ? ` × ${l.qty}` : ""}</dt>
@@ -489,10 +491,10 @@ export function BriefForm({ locale }: { locale: Locale }) {
               <ul className="mt-3 space-y-2 text-[14px]">
                 {t.sidebar.promoPoints.map((x) => (<li key={x} className="flex items-center gap-2"><CheckIcon size={16} className="text-brand" aria-hidden />{x}</li>))}
               </ul>
-              <Image src="/images/brief-devices.png" alt="" width={324} height={223} className="mt-3 h-auto w-full rounded-lg" />
+              <Image src="/images/brief-devices.png" alt="" width={324} height={223} loading="eager" className="mt-3 h-auto w-full rounded-lg" />
             </div>
             <p className="flex items-center gap-3 rounded-xl bg-tint-2 px-4 py-3 text-[14px] font-medium"><Users size={20} className="text-brand" aria-hidden />{t.sidebar.chip}</p>
-            <Link href={path(locale)} className="block text-center text-[13px] text-muted hover:text-ink">← DM Hub Onepage</Link>
+            <Link href={path(locale)} className="block text-center text-[13px] text-muted hover:text-ink">← DM Website</Link>
           </aside>
         </div>
       </main>

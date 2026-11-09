@@ -8,15 +8,15 @@ import { path } from "@/lib/routes";
 /** Mobile-only bar. Shows setup AND monthly amounts. Not rendered on the brief page. */
 export function StickyCta({ locale, t }: { locale: Locale; t: Dict }) {
   return (
-    <div className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl md:hidden">
+    <div className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-full bg-deep py-2 pl-5 pr-2 text-white shadow-2xl md:hidden">
       <p className="text-[15px] font-bold leading-tight">
-        {money(PRICING.setup, locale)}{" "}
+        {t.sticky.from} {money(PRICING.setup, locale)}{" "}
         <span className="text-[13px] font-semibold text-white/85">
-          + {money(PRICING.monthly, locale)}
+          · {t.sticky.hosting} {money(PRICING.monthly, locale)}
           {t.hero.perMonth}
         </span>
       </p>
-      <Link href={path(locale, "start")} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-[14px] font-semibold text-white">
+      <Link href={path(locale, "start")} className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-3 text-[14px] font-bold text-ink">
         {t.sticky.cta} <ArrowRight size={16} aria-hidden />
       </Link>
     </div>
