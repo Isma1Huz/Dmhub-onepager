@@ -88,15 +88,18 @@ function parts(b: BriefLike) {
   const extras = b.price.lines.map((e) => `${(t.addons.items as Record<string, { title: string }>)[e.id]?.title ?? e.id} × ${e.qty}`);
   const trade = (t.brief.s1.trades as Record<string, string>)[a.trade] ?? a.trade;
   const action = (t.brief.s2.actions as Record<string, string>)[a.primaryAction] ?? a.primaryAction;
+  const s4 = t.brief.s4 as unknown as { layouts: Record<string, string>; colourOptions: Record<string, string>; domains: Record<string, string>; languages: Record<string, string> };
+  const lab = (m: Record<string, string>, k: string) => m[k] ?? k;
+  const layoutL = lab(s4.layouts, a.layout), coloursL = lab(s4.colourOptions, a.colours), domainL = lab(s4.domains, a.domainStatus), siteLangL = lab(s4.languages, a.websiteLanguage);
   const prices = [[x.oneOff, money(b.price.setupTotal, l)], [x.monthly, money(b.price.monthlyTotal, l)]] as const;
-  return { l, t, x, a, pkgName, extras, trade, action, prices };
+  return { l, t, x, a, pkgName, extras, trade, action, prices, layoutL, coloursL, domainL, siteLangL };
 }
 
 export function customerEmail(b: BriefLike) {
-  const { l, x, a, pkgName, extras, prices } = parts(b);
+  const { l, x, a, pkgName, extras, prices, siteLangL } = parts(b);
   const body =
     section(x.summary,
-      row(x.package, esc(pkgName)) + row(x.business, esc(a.businessName)) + row(x.websiteLang, a.websiteLanguage.toUpperCase()) +
+      row(x.package, esc(pkgName)) + row(x.business, esc(a.businessName)) + row(x.websiteLang, esc(siteLangL)) +
       row(x.extras, extras.length ? extras.map(esc).join("<br>") : x.none) + prices.map(([k, v]) => row(k, v)).join("")) +
     `<p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:${C.muted};text-align:center">${b.price.providerCostsTbc.length ? esc(x.scheduler) + "<br>" : ""}${esc(x.vat)}</p>`;
   const html = layout({ lang: l, title: x.clientTitle, intro: x.clientIntro(a.contactName), reference: b.reference, refLabel: x.reference, body, ctaLabel: x.cta, ctaHref: /^https?:\/\//i.test(SITE.bookingUrl) ? SITE.bookingUrl : SITE.url, footerNote: x.questions, showEmail: false });
@@ -106,20 +109,20 @@ export function customerEmail(b: BriefLike) {
 }
 
 export function internalEmail(b: BriefLike) {
-  const { l, x, a, pkgName, extras, trade, action, prices } = parts(b);
+  const { l, x, a, pkgName, extras, trade, action, prices, layoutL, coloursL, domainL, siteLangL } = parts(b);
   const link = (u: string) => (/^https?:\/\//i.test(u) ? `<a href="${esc(u)}" style="color:${C.brand}">${esc(u)}</a>` : esc(u));
   const body =
     section(x.contact, row(x.name, esc(a.contactName)) + row(x.email, `<a href="mailto:${esc(a.email)}" style="color:${C.brand}">${esc(a.email)}</a>`) +
       row(x.phone, esc(a.phone || "-")) + row(x.business, esc(a.businessName)) + row(x.trade, esc(trade)) +
       row(x.place, esc([a.town, a.serviceArea].filter(Boolean).join(" · ") || "-")) + row(x.site, a.existingSite ? link(a.existingSite) : "-")) +
     section(x.summary, row(x.desc, br(a.description)) + row(x.services, esc(a.services.filter(Boolean).join(", ") || "-")) + row(x.action, esc(action)) +
-      row(x.layout, esc(a.layout)) + row(x.colours, esc(a.colours)) + row(x.domain, esc(a.domainStatus)) + row(x.websiteLang, a.websiteLanguage.toUpperCase()) +
+      row(x.layout, esc(layoutL)) + row(x.colours, esc(coloursL)) + row(x.domain, esc(domainL)) + row(x.websiteLang, esc(siteLangL)) +
       row(x.locale, l.toUpperCase()) + row(x.files, String(b.fileCount ?? 0)) + row(x.marketing, a.marketingOptIn ? x.yes : x.no)) +
     section(x.package, row(x.package, esc(pkgName)) + row(x.extras, extras.length ? extras.map(esc).join("<br>") : x.none) + prices.map(([k, v]) => row(k, v)).join(""));
   const html = layout({ lang: l, title: x.adminTitle, intro: x.adminIntro(a.contactName, a.businessName), reference: b.reference, refLabel: x.reference, body, ctaLabel: x.reply, ctaHref: `mailto:${a.email}`, footerNote: "DM Website" });
   const text = [x.adminIntro(a.contactName, a.businessName), `${x.reference}: ${b.reference}`, "",
     `${x.name}: ${a.contactName}`, `${x.email}: ${a.email}`, `${x.phone}: ${a.phone || "-"}`, `${x.business}: ${a.businessName} (${trade})`, `${x.place}: ${[a.town, a.serviceArea].filter(Boolean).join(" · ") || "-"}`,
     `${x.site}: ${a.existingSite || "-"}`, "", `${x.desc}: ${a.description}`, `${x.services}: ${a.services.filter(Boolean).join(", ") || "-"}`, `${x.action}: ${action}`,
-    `${x.websiteLang}: ${a.websiteLanguage.toUpperCase()}`, `${x.package}: ${pkgName}`, `${x.extras}: ${extras.join(", ") || x.none}`, ...prices.map(([k, v]) => `${k}: ${v}`), `${x.files}: ${b.fileCount ?? 0}`].join("\n");
+    `${x.websiteLang}: ${siteLangL}`, `${x.package}: ${pkgName}`, `${x.extras}: ${extras.join(", ") || x.none}`, ...prices.map(([k, v]) => `${k}: ${v}`), `${x.files}: ${b.fileCount ?? 0}`].join("\n");
   return { to: notifyTo(), subject: x.adminSubject(b.reference, a.businessName), text, html, replyTo: a.email };
 }
