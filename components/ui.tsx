@@ -95,17 +95,25 @@ export function ScrollShot({ name, kind, alt = "", priority = false, delay = 0 }
   );
 }
 
-/** Laptop + phone showing one of the demo websites; `video` plays a recorded click-and-scroll demo instead of the slow scroll. */
+/** Static (non-scrolling) screenshot filling a device screen: the top of the page. */
+export function StillShot({ name, kind, alt = "", priority = false }: { name: "d1" | "d2" | "d3"; kind: "desk" | "mob"; alt?: string; priority?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/mockups/${name}-${kind}.jpg`} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover object-top" />
+  );
+}
+
+/** Laptop + phone showing one of the demo websites. `video` plays a recorded click-and-scroll demo; `still` shows the page top without any movement. */
 export function DeviceScene({
-  n, alt = "", priority = false, className = "", video = false,
-}: { n: 1 | 2 | 3; alt?: string; priority?: boolean; className?: string; laptopSizes?: string; video?: boolean }) {
+  n, alt = "", priority = false, className = "", video = false, still = false,
+}: { n: 1 | 2 | 3; alt?: string; priority?: boolean; className?: string; laptopSizes?: string; video?: boolean; still?: boolean }) {
   return (
     <div className={`relative mx-auto w-full pb-[4%] ${className}`}>
       <Laptop className="w-[84%]">
-        {video ? <LoopVideo src={`/mockups/ex-d${n}-desk.mp4`} poster={`/mockups/d${n}-desk.jpg`} label={alt} /> : <ScrollShot name={`d${n}`} kind="desk" alt={alt} priority={priority} />}
+        {still ? <StillShot name={`d${n}`} kind="desk" alt={alt} priority={priority} /> : video ? <LoopVideo src={`/mockups/ex-d${n}-desk.mp4`} poster={`/mockups/d${n}-desk.jpg`} label={alt} /> : <ScrollShot name={`d${n}`} kind="desk" alt={alt} priority={priority} />}
       </Laptop>
       <Phone className="absolute bottom-0 right-0 w-[21%]">
-        {video ? <LoopVideo src={`/mockups/ex-d${n}-mob.mp4`} poster={`/mockups/d${n}-mob.jpg`} label={alt} /> : <ScrollShot name={`d${n}`} kind="mob" priority={priority} delay={-4} />}
+        {still ? <StillShot name={`d${n}`} kind="mob" priority={priority} /> : video ? <LoopVideo src={`/mockups/ex-d${n}-mob.mp4`} poster={`/mockups/d${n}-mob.jpg`} label={alt} /> : <ScrollShot name={`d${n}`} kind="mob" priority={priority} delay={-4} />}
       </Phone>
     </div>
   );

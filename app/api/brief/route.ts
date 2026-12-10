@@ -6,6 +6,7 @@ import { briefSchema, envelopeSchema } from "@/lib/brief-schema";
 import { computePrice } from "@/lib/pricing";
 import { dir, ensure, hash, newReference, readJson, writeJsonExclusive } from "@/lib/storage";
 import { customerEmail, internalEmail } from "@/lib/emails";
+import { mailConfigured, sendMail } from "@/lib/mailer";
 import { dictionaries } from "@/lib/dictionaries";
 
 export const runtime = "nodejs";
@@ -122,12 +123,26 @@ export async function POST(req: NextRequest) {
   await writeJsonExclusive(dir("briefs", `${reference}.json`), record);
   await writeJsonExclusive(idemFile, { reference });
 
-  try {
-    const ctx = { reference, interfaceLocale: env.data.interfaceLocale, answers, price };
-    await writeJsonExclusive(dir("outbox", `${reference}.customer.json`), { state: "queued", ...customerEmail(ctx) });
-    await writeJsonExclusive(dir("outbox", `${reference}.internal.json`), { state: "queued", ...internalEmail(ctx) });
-  } catch (e) {
-    console.error("[brief] outbox write failed (brief is saved)", reference, e);
+  // Emails: built in the language the visitor was browsing in (nl by default, or whatever they picked in the switcher).
+  // A send failure is logged and recorded in the outbox but never loses the saved enquiry.
+  const ctx = { reference, interfaceLocale: env.data.interfaceLocale, answers, price, fileCount: prepared.length };
+  if (!mailConfigured()) console.warn("[brief] SMTP_* env vars missing: emails were queued in .data/outbox but NOT sent", reference);
+  for (const [kind, build] of [["internal", internalEmail], ["customer", customerEmail]] as const) {
+    let state = "queued";
+    let mail: ReturnType<typeof build> | null = null;
+    try {
+      mail = build(ctx);
+      if (mailConfigured()) {
+        await sendMail(mail);
+        state = "sent";
+      }
+    } catch (e) {
+      state = "failed";
+      console.error(`[brief] ${kind} email failed (brief is saved)`, reference, e);
+    }
+    try {
+      await writeJsonExclusive(dir("outbox", `${reference}.${kind}.json`), { state, ...(mail ?? {}) });
+    } catch {}
   }
 
   return NextResponse.json({ reference });

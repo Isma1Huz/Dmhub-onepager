@@ -1,5 +1,6 @@
 import "server-only";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 
@@ -8,7 +9,9 @@ import crypto from "node:crypto";
  * Lives OUTSIDE /public so nothing here is ever served. Swap for the agency's
  * existing database/CRM + private object storage when available.
  */
-export const DATA_DIR = process.env.BRIEF_DATA_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
+// Vercel's project folder is read-only; /tmp is the only writable place there (ephemeral — the email is the durable copy).
+export const DATA_DIR =
+  process.env.BRIEF_DATA_DIR ?? (process.env.VERCEL ? path.join(os.tmpdir(), "dmhub-data") : path.join(/*turbopackIgnore: true*/ process.cwd(), ".data"));
 export const dir = (...p: string[]) => path.join(DATA_DIR, ...p);
 
 export async function ensure(...p: string[]) {

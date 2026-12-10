@@ -8,8 +8,7 @@ import type { Dict } from "@/lib/dictionaries";
 import { money } from "@/lib/format";
 import { demoPath, path } from "@/lib/routes";
 import { CtaLink } from "./CtaLink";
-import { LoopVideo } from "./LoopVideo";
-import { Accent, DeviceScene, Heading, Laptop, Phone, ScrollShot, rd } from "./ui";
+import { Accent, DeviceScene, Heading, Phone, ScrollShot, rd } from "./ui";
 import Image from "next/image";
 
 const sectionPad = "px-3 py-10 md:px-6 md:py-16";
@@ -77,14 +76,7 @@ export function Included({ t }: { t: Dict }) {
         <div className="mt-10 grid items-stretch gap-4 md:gap-5 lg:grid-cols-[1.05fr_1fr]">
           <div className="relative isolate flex items-center justify-center overflow-hidden rounded-[32px] bg-[linear-gradient(155deg,#e8f0cf_0%,#cfe0a6_60%,#b4cf8c_100%)] px-6 pb-12 pt-10 md:rounded-[40px] md:px-10 md:py-14">
             <span aria-hidden className="absolute -right-12 -top-12 -z-10 h-60 w-60 rounded-full bg-lime/80 blur-3xl" />
-            <div className="relative w-full max-w-[560px] pb-[4%]">
-              <Laptop className="w-[84%]">
-                <LoopVideo src="/mockups/showcase.mp4" poster="/mockups/showcase-poster.jpg" label={s.heading} />
-              </Laptop>
-              <Phone className="absolute bottom-0 right-0 w-[21%]">
-                <ScrollShot name="d2" kind="mob" delay={-6} />
-              </Phone>
-            </div>
+            <DeviceScene still n={2} alt={s.heading} className="max-w-[560px]" />
           </div>
           <ul className="grid gap-4 sm:grid-cols-2">
             {s.benefits.map((b, i) => {

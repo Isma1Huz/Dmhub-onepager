@@ -38,7 +38,7 @@ export const firstYearTotal = () => PRICING.setup + PRICING.monthly * 12;
 
 export const SITE = {
   name: "DM Website",
-  email: "hallo@dm-website.nl",
+  email: "jurre@dmconsultant.nl",
   url: "https://www.dm-website.nl",
   // Replace with the approved agency privacy / terms pages.
   privacyUrl: "https://www.dm-website.nl/privacy",
@@ -48,8 +48,11 @@ export const SITE = {
   baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://www.dm-website.nl" : "http://localhost:3000"),
   bookingUrl:
     process.env.NEXT_PUBLIC_BOOKING_URL ||
-    "mailto:hallo@dm-website.nl?subject=Kennismaking%20DM%20Website",
+    "mailto:jurre@dmconsultant.nl?subject=Kennismaking%20DM%20Website",
 };
+
+/** Default inbox for enquiries when BRIEF_NOTIFY_TO is not set (go-live address). */
+export const DEFAULT_NOTIFY_TO = "jurre@dmconsultant.nl";
 
 export const TRADES = ["painter", "gardener", "cleaner", "electrician", "handyman", "consultant", "other"] as const;
 export type Trade = (typeof TRADES)[number];

@@ -46,14 +46,14 @@ Briefs are saved **before** success is reported, as JSON in `.data/` (git-ignore
 .data/idempotency/             prevents duplicate briefs on retry / double-click
 ```
 
-Email is **queued, not sent**: wire `.data/outbox` (or `lib/emails.ts`) to your approved mail provider; a failed
+Emails are sent via SMTP (nodemailer) right after the brief is saved; each copy is also written to `.data/outbox` with its state (`sent` / `failed` / `queued` when SMTP is not configured). A failed send never loses the enquiry.
 send never loses the enquiry. For production replace `lib/storage.ts` with your database/CRM + private object
 storage, and replace the in-memory rate limiter in the route with Redis/edge limiting.
 Set `BRIEF_DATA_DIR` to store outside the project folder.
 
 ## Environment (`.env.local`)
 
-See `.env.example`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BOOKING_URL` (discovery-call link), `BRIEF_NOTIFY_TO`.
+See `.env.example`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BOOKING_URL` (discovery-call link), `BRIEF_NOTIFY_TO` (default `jurre@dmconsultant.nl`), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Emails (NL/EN, matching the visitor's language) are sent via SMTP after the brief is saved.
 
 ## Before public launch (brief §13)
 

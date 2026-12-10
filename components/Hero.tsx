@@ -69,7 +69,7 @@ export function Hero({ locale, t }: { locale: Locale; t: Dict }) {
               {h.chips[2]}
             </p>
           </div>
-          <DeviceScene n={3} alt={h.mockAlt} priority className="max-w-[620px]" laptopSizes="(min-width:1024px) 480px, 80vw" />
+          <DeviceScene still n={1} alt={h.mockAlt} priority className="max-w-[620px]" laptopSizes="(min-width:1024px) 480px, 80vw" />
           <p className="absolute bottom-4 left-4 rounded-full bg-white px-5 py-3 text-[14px] font-semibold text-ink shadow-card md:bottom-7 md:left-7 md:text-[15px]">{h.mockCaption}</p>
         </div>
       </div>
