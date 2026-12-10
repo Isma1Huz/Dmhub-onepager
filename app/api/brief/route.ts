@@ -123,25 +123,32 @@ export async function POST(req: NextRequest) {
   await writeJsonExclusive(dir("briefs", `${reference}.json`), record);
   await writeJsonExclusive(idemFile, { reference });
 
-  // Emails: built in the language the visitor was browsing in (nl by default, or whatever they picked in the switcher).
-  // A send failure is logged and recorded in the outbox but never loses the saved enquiry.
+  // Two completely independent emails, each on its own SMTP connection, admin first:
+  //  1. admin notification -> BRIEF_NOTIFY_TO (the client never sees this address)
+  //  2. no-reply confirmation -> the client
+  // Built in the language the visitor was browsing in (nl by default). One failing never affects the other,
+  // and neither can lose the saved enquiry.
   const ctx = { reference, interfaceLocale: env.data.interfaceLocale, answers, price, fileCount: prepared.length };
-  if (!mailConfigured()) console.warn("[brief] SMTP_* env vars missing: emails were queued in .data/outbox but NOT sent", reference);
-  for (const [kind, build] of [["internal", internalEmail], ["customer", customerEmail]] as const) {
+  if (!mailConfigured()) console.warn("[brief] SMTP_* env vars missing: emails were NOT sent", reference);
+  const jobs = [
+    { kind: "admin" as const, file: "internal", build: () => internalEmail(ctx) },
+    { kind: "client" as const, file: "customer", build: () => customerEmail(ctx) },
+  ];
+  for (const job of jobs) {
     let state = "queued";
-    let mail: ReturnType<typeof build> | null = null;
+    let mail: ReturnType<typeof job.build> | null = null;
     try {
-      mail = build(ctx);
+      mail = job.build();
       if (mailConfigured()) {
-        await sendMail(mail);
+        await sendMail(job.kind, mail);
         state = "sent";
       }
     } catch (e) {
       state = "failed";
-      console.error(`[brief] ${kind} email failed (brief is saved)`, reference, e);
+      console.error(`[brief] ${job.kind} email failed (brief is saved)`, reference, e);
     }
     try {
-      await writeJsonExclusive(dir("outbox", `${reference}.${kind}.json`), { state, ...(mail ?? {}) });
+      await writeJsonExclusive(dir("outbox", `${reference}.${job.file}.json`), { state, ...(mail ?? {}) });
     } catch {}
   }
 

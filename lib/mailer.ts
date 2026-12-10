@@ -1,5 +1,5 @@
 import "server-only";
-import nodemailer, { type Transporter } from "nodemailer";
+import nodemailer from "nodemailer";
 import { LOGO_PNG_BASE64 } from "./email-logo";
 import { DEFAULT_NOTIFY_TO } from "./config";
 
@@ -8,32 +8,57 @@ export const notifyTo = () => process.env.BRIEF_NOTIFY_TO?.trim() || DEFAULT_NOT
 
 export const mailConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
-let transport: Transporter | null = null;
-function getTransport() {
-  if (!transport) {
-    const port = Number(process.env.SMTP_PORT ?? 465);
-    transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    });
-  }
-  return transport;
+export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
+export type MailKind = "admin" | "client";
+
+/** One brand-new SMTP connection per message, so the two emails can never interfere with each other. */
+function makeTransport() {
+  const port = Number(process.env.SMTP_PORT ?? 465);
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+  });
 }
 
-export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
-
-export async function sendMail(m: Mail) {
-  if (!mailConfigured()) throw new Error("SMTP not configured (SMTP_HOST / SMTP_USER / SMTP_PASS)");
+function fromFor(kind: MailKind) {
   const user = process.env.SMTP_USER!;
-  await getTransport().sendMail({
-    from: process.env.MAIL_FROM?.trim() || `DM Website <${user}>`,
-    to: m.to,
-    replyTo: m.replyTo,
-    subject: m.subject,
-    text: m.text,
-    html: m.html,
-    attachments: [{ filename: "dm-websites.png", content: Buffer.from(LOGO_PNG_BASE64, "base64"), cid: "dmlogo", contentDisposition: "inline" }],
-  });
+  // MAIL_FROM: sender of the admin notification. MAIL_FROM_CLIENT: sender of the client confirmation (no-reply).
+  if (kind === "client") return process.env.MAIL_FROM_CLIENT?.trim() || `DM Website (niet beantwoorden) <${user}>`;
+  return process.env.MAIL_FROM?.trim() || `DM Website <${user}>`;
+}
+
+async function sendOnce(kind: MailKind, m: Mail) {
+  const t = makeTransport();
+  try {
+    await t.sendMail({
+      from: fromFor(kind),
+      to: m.to,
+      // The client confirmation has NO reply-to, so the receiving inbox is never exposed to the client.
+      replyTo: kind === "admin" ? m.replyTo : undefined,
+      subject: m.subject,
+      text: m.text,
+      html: m.html,
+      headers: kind === "client" ? { "Auto-Submitted": "auto-generated", "X-Auto-Response-Suppress": "All" } : undefined,
+      attachments: [{ filename: "dm-websites.png", content: Buffer.from(LOGO_PNG_BASE64, "base64"), cid: "dmlogo", contentDisposition: "inline" }],
+    });
+  } finally {
+    t.close();
+  }
+}
+
+/** Sends one email; retries once on a transient failure. Throws only if both attempts fail. */
+export async function sendMail(kind: MailKind, m: Mail) {
+  if (!mailConfigured()) throw new Error("SMTP not configured (SMTP_HOST / SMTP_USER / SMTP_PASS)");
+  try {
+    await sendOnce(kind, m);
+  } catch (e) {
+    console.warn(`[mail] ${kind} attempt 1 failed, retrying`, e instanceof Error ? e.message : e);
+    await new Promise((r) => setTimeout(r, 1500));
+    await sendOnce(kind, m);
+  }
 }

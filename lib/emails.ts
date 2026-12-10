@@ -31,7 +31,7 @@ const L = {
     extras: "Gekozen extra's", none: "Geen", oneOff: "Indicatief eenmalig (vanaf)", monthly: "Hosting per maand (vanaf)",
     scheduler: "Afspraakplanner: abonnement van de aanbieder nader te bevestigen.",
     vat: "Prijzen exclusief btw. Definitieve scope en prijs bevestigen we tijdens de kennismaking.",
-    cta: "Plan je kennismaking", questions: "Vragen? Mail ons op", rights: "Alle rechten voorbehouden.",
+    cta: "Plan je kennismaking", questions: "Dit is een automatisch bericht. Je hoeft hier niet op te antwoorden. We nemen zelf contact met je op.", rights: "Alle rechten voorbehouden.",
     contact: "Contact", name: "Naam", email: "E-mail", phone: "Telefoon", trade: "Vakgebied", place: "Plaats / werkgebied",
     site: "Huidige website", services: "Diensten", desc: "Omschrijving", action: "Hoofdactie", layout: "Voorbeeldlayout",
     colours: "Kleuren", domain: "Domein", files: "Geüploade bestanden", marketing: "Marketing-opt-in", yes: "Ja", no: "Nee",
@@ -48,7 +48,7 @@ const L = {
     extras: "Selected extras", none: "None", oneOff: "Indicative one-off (from)", monthly: "Hosting per month (from)",
     scheduler: "Appointment scheduler: provider subscription to be confirmed.",
     vat: "Prices exclude VAT. We confirm the final scope and price during the discovery call.",
-    cta: "Book your discovery call", questions: "Questions? Email us at", rights: "All rights reserved.",
+    cta: "Book your discovery call", questions: "This is an automated message, so please do not reply. We will contact you ourselves.", rights: "All rights reserved.",
     contact: "Contact", name: "Name", email: "Email", phone: "Phone", trade: "Trade", place: "Town / service area",
     site: "Current website", services: "Services", desc: "Description", action: "Main action", layout: "Example layout",
     colours: "Colours", domain: "Domain", files: "Uploaded files", marketing: "Marketing opt-in", yes: "Yes", no: "No",
@@ -62,7 +62,7 @@ const section = (title: string, rows: string) =>
   `<p style="margin:28px 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.brand};text-align:center">${esc(title)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid ${C.lime}">${rows}</table>`;
 
 /** One shared, centred, brand-coloured template for both the customer and the admin email. */
-function layout(o: { lang: Locale; title: string; intro: string; reference: string; refLabel: string; body: string; ctaLabel: string; ctaHref: string; footerNote: string }) {
+function layout(o: { showEmail?: boolean; lang: Locale; title: string; intro: string; reference: string; refLabel: string; body: string; ctaLabel: string; ctaHref: string; footerNote: string }) {
   const t = L[o.lang];
   return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.title)}</title></head>
 <body style="margin:0;padding:0;background:${C.canvas};font-family:${FONT};color:${C.ink}">
@@ -77,7 +77,7 @@ function layout(o: { lang: Locale; title: string; intro: string; reference: stri
 <p style="margin:32px 0 0"><a href="${esc(o.ctaHref)}" style="display:inline-block;background:${C.brand};color:#ffffff;text-decoration:none;border-radius:999px;padding:15px 30px;font-size:15px;font-weight:700">${esc(o.ctaLabel)} <span style="color:${C.lime}">&rarr;</span></a></p>
 </td></tr>
 <tr><td align="center" style="background:${C.ink};border-radius:0 0 28px 28px;padding:24px;color:rgba(255,255,255,.7);font-size:13px;line-height:1.7">
-<div>${esc(o.footerNote)} <a href="mailto:${esc(SITE.email)}" style="color:${C.lime};text-decoration:none">${esc(SITE.email)}</a></div>
+<div>${esc(o.footerNote)}${o.showEmail === false ? "" : ` <a href="mailto:${esc(SITE.email)}" style="color:${C.lime};text-decoration:none">${esc(SITE.email)}</a>`}</div>
 <div style="margin-top:6px">&copy; ${new Date().getFullYear()} ${esc(SITE.name)}. ${t.rights}</div>
 </td></tr></table></td></tr></table></body></html>`;
 }
@@ -99,10 +99,10 @@ export function customerEmail(b: BriefLike) {
       row(x.package, esc(pkgName)) + row(x.business, esc(a.businessName)) + row(x.websiteLang, a.websiteLanguage.toUpperCase()) +
       row(x.extras, extras.length ? extras.map(esc).join("<br>") : x.none) + prices.map(([k, v]) => row(k, v)).join("")) +
     `<p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:${C.muted};text-align:center">${b.price.providerCostsTbc.length ? esc(x.scheduler) + "<br>" : ""}${esc(x.vat)}</p>`;
-  const html = layout({ lang: l, title: x.clientTitle, intro: x.clientIntro(a.contactName), reference: b.reference, refLabel: x.reference, body, ctaLabel: x.cta, ctaHref: SITE.bookingUrl, footerNote: x.questions });
+  const html = layout({ lang: l, title: x.clientTitle, intro: x.clientIntro(a.contactName), reference: b.reference, refLabel: x.reference, body, ctaLabel: x.cta, ctaHref: /^https?:\/\//i.test(SITE.bookingUrl) ? SITE.bookingUrl : SITE.url, footerNote: x.questions, showEmail: false });
   const text = [x.clientIntro(a.contactName), `${x.reference}: ${b.reference}`, "", `${x.package}: ${pkgName}`, `${x.business}: ${a.businessName}`, `${x.websiteLang}: ${a.websiteLanguage.toUpperCase()}`,
-    `${x.extras}: ${extras.join(", ") || x.none}`, ...prices.map(([k, v]) => `${k}: ${v}`), "", x.vat, "", `${x.cta}: ${SITE.bookingUrl}`, `${x.questions} ${SITE.email}`].join("\n");
-  return { to: a.email, subject: x.clientSubject, text, html, replyTo: SITE.email };
+    `${x.extras}: ${extras.join(", ") || x.none}`, ...prices.map(([k, v]) => `${k}: ${v}`), "", x.vat, "", `${x.cta}: ${/^https?:\/\//i.test(SITE.bookingUrl) ? SITE.bookingUrl : SITE.url}`, x.questions].join("\n");
+  return { to: a.email, subject: x.clientSubject, text, html };
 }
 
 export function internalEmail(b: BriefLike) {
