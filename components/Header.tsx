@@ -36,7 +36,7 @@ export function Header({ locale }: { locale: Locale }) {
       <div className="mx-auto max-w-[1280px] rounded-[32px] bg-white shadow-nav">
         <div className="flex h-[64px] items-center justify-between gap-4 pl-4 pr-2.5 md:h-[76px] md:pl-9 md:pr-3.5">
           <Logo locale={locale} />
-          <nav aria-label="Hoofdnavigatie" className="hidden items-center gap-1 whitespace-nowrap text-[15px] font-medium text-ink/75 xl:flex">
+          <nav aria-label={locale === "nl" ? "Hoofdnavigatie" : "Main navigation"} className="hidden items-center gap-1 whitespace-nowrap text-[15px] font-medium text-ink/75 xl:flex">
             {t.nav.items.map((i) => (
               <a
                 key={i.id}

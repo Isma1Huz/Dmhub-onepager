@@ -1,4 +1,5 @@
 import Image from "next/image";
+import "@fontsource-variable/inter";
 import { ArrowRight, ChevronRight, Hammer, Settings, Users, MessageSquare, ImageIcon, User, MessageSquareText, Tag, House, HandHeart } from "lucide-react";
 import type { Locale } from "@/lib/config";
 import { demoPath } from "@/lib/routes";

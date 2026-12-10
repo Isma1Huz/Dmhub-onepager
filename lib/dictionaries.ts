@@ -4,7 +4,7 @@ const nl = {
   meta: {
     title: "DM Website — Een professionele website vanaf €249",
     description:
-      "Betaalbare websites voor zzp'ers en kleine bedrijven. Een professionele website vanaf €249, hosting vanaf €7,95 per maand en geen verplicht onderhoudsabonnement. Prijzen exclusief btw.",
+      "Betaalbare websites voor zzp'ers en kleine bedrijven: vanaf €249, hosting vanaf €7,95 per maand en geen verplicht onderhoudsabonnement.",
     startTitle: "Start je aanvraag — DM Website",
     doneTitle: "Aanvraag ontvangen — DM Website",
     demoTitle: "Voorbeeldwebsite — DM Website",
@@ -339,7 +339,7 @@ const en: Dict = {
   meta: {
     title: "DM Website — A professional website from €249",
     description:
-      "Affordable websites for freelancers and small businesses. A professional website from €249, hosting from €7.95 per month and no mandatory maintenance plan. Prices exclude VAT.",
+      "Affordable websites for freelancers and small businesses: from €249, hosting from €7.95 a month and no mandatory maintenance plan.",
     startTitle: "Start your website brief — DM Website",
     doneTitle: "Brief received — DM Website",
     demoTitle: "Demo website — DM Website",

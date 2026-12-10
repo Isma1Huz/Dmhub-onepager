@@ -20,6 +20,17 @@ export function buildMetadata(opts: {
       languages: { ...Object.fromEntries(LOCALES.map((l) => [l, url(l)])), "x-default": url("nl") },
     },
     robots: opts.index === false ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: { title: opts.title, description: opts.description, url: url(opts.locale), siteName: "DM Website", locale: opts.locale === "nl" ? "nl_NL" : "en_IE", type: "website" },
+    applicationName: SITE.name,
+    openGraph: {
+      title: opts.title,
+      description: opts.description,
+      url: url(opts.locale),
+      siteName: SITE.name,
+      locale: opts.locale === "nl" ? "nl_NL" : "en_IE",
+      alternateLocale: opts.locale === "nl" ? ["en_IE"] : ["nl_NL"],
+      type: "website",
+      images: [{ url: `/og/og-${opts.locale}.png`, width: 1200, height: 630, alt: opts.title }],
+    },
+    twitter: { card: "summary_large_image", title: opts.title, description: opts.description, images: [`/og/og-${opts.locale}.png`] },
   };
 }

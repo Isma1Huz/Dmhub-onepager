@@ -1,3 +1,4 @@
+import "@fontsource-variable/inter";
 import Link from "next/link";
 import { Info } from "lucide-react";
 import type { DemoId, Locale } from "@/lib/config";

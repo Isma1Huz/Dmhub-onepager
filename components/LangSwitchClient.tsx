@@ -16,7 +16,7 @@ export function LangSwitchClient({ locale, label, page = "landing" }: { locale: 
             hrefLang={l}
             lang={l}
             aria-current={l === locale ? "true" : undefined}
-            className={l === locale ? "text-brand" : "text-ink/50 hover:text-ink"}
+            className={`-my-2 inline-block px-1.5 py-2 ${l === locale ? "text-brand" : "text-ink/65 hover:text-ink"}`}
           >
             {l.toUpperCase()}
           </Link>

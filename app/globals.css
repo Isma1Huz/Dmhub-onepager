@@ -49,7 +49,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 
 @layer components {
   .container-x { @apply mx-auto w-full max-w-[1280px] px-4 md:px-6; }
-  .eyebrow { @apply text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.08em] text-brand/70; }
+  .eyebrow { @apply text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.08em] text-brand; }
   .h2 { @apply text-[32px] md:text-[48px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink; }
   .lead { @apply text-[16px] md:text-[18px] leading-[1.65] text-muted; }
   .card { @apply rounded-[28px] bg-white shadow-card; }
@@ -62,7 +62,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
   .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand/25 px-6 py-3.5 text-[15px] font-semibold text-brand transition-colors hover:border-brand hover:bg-white; }
   .btn-outline-light { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/30 px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/5; }
   .pill { @apply inline-flex items-center gap-2 rounded-full bg-lime px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-brand; }
-  .field { @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-slate-400 focus:border-brand; }
+  .field { @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-slate-500 focus:border-brand; }
   .field[aria-invalid="true"] { @apply border-red-500; }
 }
 

@@ -1,9 +1,6 @@
 import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/urbanist";
-import "@fontsource-variable/inter";
-import "@fontsource/caveat/500.css";
 import "../globals.css";
 import { LOCALES, isLocale } from "@/lib/config";
 

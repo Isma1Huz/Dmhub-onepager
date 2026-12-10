@@ -16,7 +16,7 @@ export function Field({
       </label>
       {children({ id, "aria-invalid": !!error, "aria-describedby": describedBy })}
       {hint ? <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-muted">{hint}</p> : null}
-      {error ? <p id={`${id}-err`} className="mt-1.5 text-[13px] font-medium text-red-600">{error}</p> : null}
+      {error ? <p id={`${id}-err`} role="alert" className="mt-1.5 text-[13px] font-medium text-red-700">{error}</p> : null}
     </div>
   );
 }
@@ -35,7 +35,7 @@ export function RadioCards<T extends string>({
           <label key={o.value} className="relative cursor-pointer">
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="peer sr-only" />
             <span className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-[14.5px] text-ink peer-checked:border-brand peer-checked:bg-tint peer-checked:font-semibold peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">
-              <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 ${value === o.value ? "border-brand" : "border-slate-300"}`}>
+              <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 ${value === o.value ? "border-brand" : "border-slate-400"}`}>
                 {value === o.value ? <span className="h-2 w-2 rounded-full bg-brand" /> : null}
               </span>
               {o.label}
@@ -52,10 +52,10 @@ export function Check({ id, checked, onChange, children, error }: { id: string; 
   return (
     <div>
       <label htmlFor={id} className="flex cursor-pointer items-start gap-3 text-[14.5px] leading-snug text-ink">
-        <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#0066ff]" />
+        <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-brand" />
         <span>{children}</span>
       </label>
-      {error ? <p id={`${id}-err`} className="mt-1.5 text-[13px] font-medium text-red-600">{error}</p> : null}
+      {error ? <p id={`${id}-err`} role="alert" className="mt-1.5 text-[13px] font-medium text-red-700">{error}</p> : null}
     </div>
   );
 }
