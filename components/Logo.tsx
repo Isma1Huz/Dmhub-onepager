@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/config";
 import { path } from "@/lib/routes";
 
-/** Official DM Hub logo (same file as dmhub.dev/dm-logo.svg). */
+/** DM-WEBSITES logo: DM mark in the brand colours + wordmark (outlined, so no font needed). */
 export function Logo({ locale, tone = "dark", className = "" }: { locale: Locale; tagline?: string; tone?: "dark" | "light"; className?: string }) {
   return (
     <Link href={path(locale)} aria-label="DM-WEBSITES" className={`inline-flex shrink-0 items-center ${className}`}>
