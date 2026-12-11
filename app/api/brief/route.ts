@@ -5,7 +5,7 @@ import { UPLOAD } from "@/lib/config";
 import { briefSchema, envelopeSchema } from "@/lib/brief-schema";
 import { computePrice } from "@/lib/pricing";
 import { dir, ensure, hash, newReference, readJson, writeJsonExclusive } from "@/lib/storage";
-import { customerEmail, internalEmail } from "@/lib/emails";
+import { internalEmail } from "@/lib/emails";
 import { mailConfigured, sendMail } from "@/lib/mailer";
 import { dictionaries } from "@/lib/dictionaries";
 
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
     answers,
     assets,
     price,
-    notifications: { customer: "queued", internal: "queued" },
+    notifications: { internal: "queued" },
     consent: { marketingOptIn: answers.marketingOptIn },
   };
 
@@ -123,34 +123,25 @@ export async function POST(req: NextRequest) {
   await writeJsonExclusive(dir("briefs", `${reference}.json`), record);
   await writeJsonExclusive(idemFile, { reference });
 
-  // Two completely independent emails, each on its own SMTP connection, admin first:
-  //  1. admin notification -> BRIEF_NOTIFY_TO (the client never sees this address)
-  //  2. no-reply confirmation -> the client
-  // Built in the language the visitor was browsing in (nl by default). One failing never affects the other,
-  // and neither can lose the saved enquiry.
+  // Only the admin is notified (BRIEF_NOTIFY_TO, default Jurre). The client receives no email.
+  // Built in the language the visitor was browsing in. A send failure never loses the saved enquiry.
   const ctx = { reference, interfaceLocale: env.data.interfaceLocale, answers, price, fileCount: prepared.length };
-  if (!mailConfigured()) console.warn("[brief] SMTP_* env vars missing: emails were NOT sent", reference);
-  const jobs = [
-    { kind: "admin" as const, file: "internal", build: () => internalEmail(ctx) },
-    { kind: "client" as const, file: "customer", build: () => customerEmail(ctx) },
-  ];
-  for (const job of jobs) {
-    let state = "queued";
-    let mail: ReturnType<typeof job.build> | null = null;
-    try {
-      mail = job.build();
-      if (mailConfigured()) {
-        await sendMail(job.kind, mail);
-        state = "sent";
-      }
-    } catch (e) {
-      state = "failed";
-      console.error(`[brief] ${job.kind} email failed (brief is saved)`, reference, e);
+  if (!mailConfigured()) console.warn("[brief] SMTP_* env vars missing: admin email was NOT sent", reference);
+  let state = "queued";
+  let mail: ReturnType<typeof internalEmail> | null = null;
+  try {
+    mail = internalEmail(ctx);
+    if (mailConfigured()) {
+      await sendMail("admin", mail);
+      state = "sent";
     }
-    try {
-      await writeJsonExclusive(dir("outbox", `${reference}.${job.file}.json`), { state, ...(mail ?? {}) });
-    } catch {}
+  } catch (e) {
+    state = "failed";
+    console.error("[brief] admin email failed (brief is saved)", reference, e);
   }
+  try {
+    await writeJsonExclusive(dir("outbox", `${reference}.internal.json`), { state, ...(mail ?? {}) });
+  } catch {}
 
   return NextResponse.json({ reference });
 }
