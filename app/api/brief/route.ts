@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
   // Only the admin is notified (BRIEF_NOTIFY_TO, default Jurre). The client receives no email.
   // Built in the language the visitor was browsing in. A send failure never loses the saved enquiry.
   const ctx = { reference, interfaceLocale: env.data.interfaceLocale, answers, price, fileCount: prepared.length };
-  if (!mailConfigured()) console.warn("[brief] SMTP_* env vars missing: admin email was NOT sent", reference);
+  if (!mailConfigured()) console.warn("[brief] RESEND_API_KEY / SMTP_* env vars missing: admin email was NOT sent", reference);
   let state = "queued";
   let mail: ReturnType<typeof internalEmail> | null = null;
   try {

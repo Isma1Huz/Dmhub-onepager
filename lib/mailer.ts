@@ -10,7 +10,10 @@ export const notifyTo = () => process.env.BRIEF_NOTIFY_TO?.trim() || DEFAULT_NOT
 // Never active in production or on Vercel, even if MAILPIT is set by mistake.
 const mailpit = () => process.env.NODE_ENV !== "production" && !process.env.VERCEL && (process.env.MAILPIT === "1" || process.env.MAILPIT === "true");
 
-export const mailConfigured = () => mailpit() || !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+/** RESEND_API_KEY set -> send through the Resend HTTP API (no SMTP needed). */
+const resend = () => !!process.env.RESEND_API_KEY?.trim();
+
+export const mailConfigured = () => mailpit() || resend() || !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
 export type MailKind = "admin" | "client";
@@ -39,7 +42,28 @@ function fromFor(kind: MailKind) {
   return process.env.MAIL_FROM?.trim() || `DM Website <${user}>`;
 }
 
+/** Resend API. MAIL_FROM must be an address on a domain verified in Resend (e.g. "DM Website <noreply@yourdomain.nl>"). */
+async function sendViaResend(kind: MailKind, m: Mail) {
+  const from = kind === "client" ? process.env.MAIL_FROM_CLIENT?.trim() || process.env.MAIL_FROM?.trim() : process.env.MAIL_FROM?.trim();
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: from || "DM Website <onboarding@resend.dev>",
+      to: m.to.split(",").map((x) => x.trim()).filter(Boolean),
+      reply_to: kind === "admin" ? m.replyTo : undefined,
+      subject: m.subject,
+      text: m.text,
+      html: m.html,
+      attachments: [{ filename: "dm-websites.png", content: LOGO_PNG_BASE64, content_id: "dmlogo" }],
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+}
+
 async function sendOnce(kind: MailKind, m: Mail) {
+  if (!mailpit() && resend()) return sendViaResend(kind, m);
   const t = makeTransport();
   try {
     await t.sendMail({
@@ -60,7 +84,7 @@ async function sendOnce(kind: MailKind, m: Mail) {
 
 /** Sends one email; retries once on a transient failure. Throws only if both attempts fail. */
 export async function sendMail(kind: MailKind, m: Mail) {
-  if (!mailConfigured()) throw new Error("SMTP not configured (SMTP_HOST / SMTP_USER / SMTP_PASS)");
+  if (!mailConfigured()) throw new Error("Email not configured (RESEND_API_KEY, or SMTP_HOST / SMTP_USER / SMTP_PASS)");
   try {
     await sendOnce(kind, m);
   } catch (e) {
