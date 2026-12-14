@@ -7,7 +7,8 @@ import { DEFAULT_NOTIFY_TO } from "./config";
 export const notifyTo = () => process.env.BRIEF_NOTIFY_TO?.trim() || DEFAULT_NOTIFY_TO;
 
 /** MAILPIT=1 sends to a local Mailpit (SMTP localhost:1025, no login, UI on http://localhost:8025). Nothing leaves your machine. */
-const mailpit = () => process.env.MAILPIT === "1" || process.env.MAILPIT === "true";
+// Never active in production or on Vercel, even if MAILPIT is set by mistake.
+const mailpit = () => process.env.NODE_ENV !== "production" && !process.env.VERCEL && (process.env.MAILPIT === "1" || process.env.MAILPIT === "true");
 
 export const mailConfigured = () => mailpit() || !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
