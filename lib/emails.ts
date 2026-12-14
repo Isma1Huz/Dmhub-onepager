@@ -62,6 +62,23 @@ const section = (title: string, rows: string) =>
   `<p style="margin:28px 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.brand};text-align:center">${esc(title)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid ${C.lime}">${rows}</table>`;
 
 /** One shared, centred, brand-coloured template for both the customer and the admin email. */
+/** Prefilled reply (subject + sample message) in the client's language, opened by the admin email button. */
+const REPLY = {
+  nl: {
+    subject: (ref: string) => `Re: je aanvraag bij DM Website (${ref})`,
+    body: (name: string, ref: string) => `Hoi ${name},\n\nBedankt voor je aanvraag (${ref}). We hebben je gegevens ontvangen en bekijken ze graag samen met je.\n\nHeb je deze week tijd voor een kort kennismakingsgesprek? Laat me weten welke dag en welk tijdstip je uitkomt, dan plan ik het in.\n\nMet vriendelijke groet,\nDM Website`,
+  },
+  en: {
+    subject: (ref: string) => `Re: your DM Website request (${ref})`,
+    body: (name: string, ref: string) => `Hi ${name},\n\nThank you for your request (${ref}). We have received your details and would be glad to go through them with you.\n\nDo you have time for a short introduction call this week? Let me know which day and time suit you and I will schedule it.\n\nKind regards,\nDM Website`,
+  },
+} as const;
+
+function replyHref(l: Locale, to: string, name: string, ref: string) {
+  const r = REPLY[l];
+  return `mailto:${to}?subject=${encodeURIComponent(r.subject(ref))}&body=${encodeURIComponent(r.body(name, ref))}`;
+}
+
 function layout(o: { showEmail?: boolean; lang: Locale; title: string; intro: string; reference: string; refLabel: string; body: string; ctaLabel: string; ctaHref: string; footerNote: string }) {
   const t = L[o.lang];
   return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.title)}</title></head>
@@ -119,7 +136,7 @@ export function internalEmail(b: BriefLike) {
       row(x.layout, esc(layoutL)) + row(x.colours, esc(coloursL)) + row(x.domain, esc(domainL)) + row(x.websiteLang, esc(siteLangL)) +
       row(x.locale, l.toUpperCase()) + row(x.files, String(b.fileCount ?? 0)) + row(x.marketing, a.marketingOptIn ? x.yes : x.no)) +
     section(x.package, row(x.package, esc(pkgName)) + row(x.extras, extras.length ? extras.map(esc).join("<br>") : x.none) + prices.map(([k, v]) => row(k, v)).join(""));
-  const html = layout({ lang: l, title: x.adminTitle, intro: x.adminIntro(a.contactName, a.businessName), reference: b.reference, refLabel: x.reference, body, ctaLabel: x.reply, ctaHref: `mailto:${a.email}`, footerNote: "DM Website" });
+  const html = layout({ lang: l, title: x.adminTitle, intro: x.adminIntro(a.contactName, a.businessName), reference: b.reference, refLabel: x.reference, body, ctaLabel: x.reply, ctaHref: replyHref(l, a.email, a.contactName, b.reference), footerNote: "DM Website" });
   const text = [x.adminIntro(a.contactName, a.businessName), `${x.reference}: ${b.reference}`, "",
     `${x.name}: ${a.contactName}`, `${x.email}: ${a.email}`, `${x.phone}: ${a.phone || "-"}`, `${x.business}: ${a.businessName} (${trade})`, `${x.place}: ${[a.town, a.serviceArea].filter(Boolean).join(" · ") || "-"}`,
     `${x.site}: ${a.existingSite || "-"}`, "", `${x.desc}: ${a.description}`, `${x.services}: ${a.services.filter(Boolean).join(", ") || "-"}`, `${x.action}: ${action}`,

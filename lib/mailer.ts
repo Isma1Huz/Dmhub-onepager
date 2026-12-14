@@ -6,13 +6,19 @@ import { DEFAULT_NOTIFY_TO } from "./config";
 /** Where enquiries go: BRIEF_NOTIFY_TO if set (comma-separated allowed), otherwise Jurre. */
 export const notifyTo = () => process.env.BRIEF_NOTIFY_TO?.trim() || DEFAULT_NOTIFY_TO;
 
-export const mailConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+/** MAILPIT=1 sends to a local Mailpit (SMTP localhost:1025, no login, UI on http://localhost:8025). Nothing leaves your machine. */
+const mailpit = () => process.env.MAILPIT === "1" || process.env.MAILPIT === "true";
+
+export const mailConfigured = () => mailpit() || !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
 export type MailKind = "admin" | "client";
 
 /** One brand-new SMTP connection per message, so the two emails can never interfere with each other. */
 function makeTransport() {
+  if (mailpit()) {
+    return nodemailer.createTransport({ host: process.env.MAILPIT_HOST || "127.0.0.1", port: Number(process.env.MAILPIT_PORT ?? 1025), secure: false, ignoreTLS: true });
+  }
   const port = Number(process.env.SMTP_PORT ?? 465);
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -26,7 +32,7 @@ function makeTransport() {
 }
 
 function fromFor(kind: MailKind) {
-  const user = process.env.SMTP_USER!;
+  const user = process.env.SMTP_USER || "noreply@dm-website.nl";
   // MAIL_FROM: sender of the admin notification. MAIL_FROM_CLIENT: sender of the client confirmation (no-reply).
   if (kind === "client") return process.env.MAIL_FROM_CLIENT?.trim() || `DM Website (niet beantwoorden) <${user}>`;
   return process.env.MAIL_FROM?.trim() || `DM Website <${user}>`;
